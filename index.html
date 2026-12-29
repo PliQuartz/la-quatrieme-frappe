@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="PliQuartz">
+  <meta name="description" content="Écoutez deux boucles. Comptez les passages d’un même motif, sur le cercle ou sur papier. Une expérience de rythme à faire hors ligne.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>La quatrième frappe · PliQuartz</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="donnees/paires.js"></script>
+  <script defer src="rythmes.js"></script>
+  <script defer src="frappe.js"></script>
+  <script defer src="atelier.js"></script>
+</head>
+<body>
+<svg hidden aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="jouer" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4q0-2 2-1l13 8q1 1 0 2L8 21q-2 1-2-1Z"/></symbol>
+    <symbol id="stop" viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="4" rx="1" fill="currentColor"/></symbol>
+    <symbol id="suite" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+    <symbol id="papier" viewBox="0 0 24 24"><path d="M5 17H3V8h18v9h-2M6 8V3h12v5M6 14h12v7H6zM17 11h1"/></symbol>
+    <symbol id="aide-icone" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.7 2.5Q12 12.4 12 14m0 3v.2"/></symbol>
+    <symbol id="fermer-icone" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8.5 8.5 0 1 1 2.5 7.4"/></symbol>
+  </defs>
+</svg>
+<header class="limite">
+  <span class="marque">
+    <svg class="logo" viewBox="0 0 48 36" aria-hidden="true">
+      <path d="M4 8v20m9-24v28m9-21v14m9-19v24m9-16v8" stroke-width="4"/>
+      <circle cx="40" cy="6" r="3" fill="#c54820" stroke="none"/>
+    </svg>PliQuartz
+  </span>
+  <nav aria-label="Ressources" data-name="Resources">
+    <button id="langue" class="langue" type="button" lang="en" aria-label="Switch to English">English</button>
+    <button id="aide" class="lien"><svg aria-hidden="true"><use href="#aide-icone"/></svg><span data-en="Rules">La règle</span></button>
+    <a href="feuille.svg" class="feuille" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#papier"/></svg><span data-en="On paper">Sur papier</span></a>
+  </nav>
+</header>
+<main class="limite">
+  <section aria-labelledby="titre">
+    <div class="intro">
+      <h1 id="titre">
+        <svg class="amorce" viewBox="0 0 72 72" aria-hidden="true">
+          <circle cx="32" cy="40" r="29" fill="currentColor"/>
+          <g fill="none" stroke="var(--papier)">
+            <circle cx="32" cy="40" r="21"/>
+            <circle cx="32" cy="40" r="17"/>
+            <circle cx="32" cy="40" r="4" stroke-width="6"/>
+          </g>
+          <circle cx="32" cy="11" r="6.8" fill="var(--roux)" stroke="var(--papier)" stroke-width="2"/>
+          <path d="M43 5a37 37 0 0 1 25 30m-10-7 10 7 2-12" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span data-en="The fourth hit">La quatrième frappe</span>
+      </h1>
+      <p data-en="Each filled dot is a hit. Listen to each loop or read it clockwise from step 0.">Une frappe par point plein. Écoutez chaque boucle ou lisez-la depuis le 0, dans le sens des aiguilles d’une montre.</p>
+    </div>
+    <noscript>Activez JavaScript ou ouvrez la <a href="feuille.svg">feuille papier</a>. <span lang="en">Enable JavaScript or open the <a href="sheet.svg">paper worksheet</a>.</span></noscript>
+    <p id="incident" role="alert" hidden></p>
+    <div class="machine" id="machine">
+      <div class="dessus">
+        <div class="serie"><i aria-hidden="true"></i><span id="numero">Paire 01</span></div>
+        <span id="mesure">24 pas · 12 frappes</span>
+        <button class="repartir" id="reprendre" aria-label="Recommencer avec la première paire" data-name="Start over with the first pair"><svg aria-hidden="true"><use href="#reset"/></svg><span data-en="Start over">Recommencer</span></button>
+      </div>
+      <div class="platines">
+        <div class="disque a">
+          <svg id="disqueA" class="cadran" viewBox="0 0 360 360" role="img" aria-label="Boucle A"></svg>
+          <button id="ecouteA" class="ecoute" aria-pressed="false" aria-label="Écouter la boucle A">
+            <strong>A</strong><span><svg aria-hidden="true"><use href="#jouer"/></svg><span>Écouter</span></span>
+          </button>
+        </div>
+        <div class="milieu">
+          <p id="etape" class="petit">Départ 0 · Pas 0, 2, 3</p>
+          <div class="glissiere">
+            <button id="gauche" aria-label="Reculer le pochoir d’un pas" data-name="Move the stencil back one step" title="Reculer d’un pas" data-title="Back one step"><svg aria-hidden="true" class="gauche"><use href="#suite"/></svg></button>
+            <div id="gabarit" class="gabarit" role="img" aria-label="Trous aux positions 0, 2 et 3"></div>
+            <button id="droite" aria-label="Avancer le pochoir d’un pas" data-name="Move the stencil forward one step" title="Avancer d’un pas" data-title="Forward one step"><svg aria-hidden="true"><use href="#suite"/></svg></button>
+          </div>
+          <div id="question">
+            <h2 id="demande" tabindex="-1" data-en="Does this pattern occur equally often in A and B?">Ce motif revient-il aussi souvent dans A et B&nbsp;?</h2>
+            <p data-en="Move the stencil with the arrows. Count a match when every hole lands on a hit. Any other step can be a hit or a rest.">Les flèches déplacent le pochoir. Comptez un passage si chaque trou entoure une frappe. Les autres cases sont libres.</p>
+            <div class="choix">
+              <button id="oui" class="clair" data-en="Same count">Même total</button>
+              <button id="non" class="clair" data-en="Different counts">Totaux différents</button>
+            </div>
+            <button id="passer" class="discret"><span data-en="Count without guessing">Compter sans prédire</span> <svg aria-hidden="true"><use href="#suite"/></svg></button>
+          </div>
+          <div id="reponse" hidden>
+            <h2 id="totaux"></h2>
+            <p id="constat"></p>
+            <p id="pari" hidden></p>
+            <button id="modifier" class="clair"></button>
+            <a class="discret" href="#verification" id="lien-detail"><span data-en="Check the starting steps">Vérifier les départs</span> <svg aria-hidden="true"><use href="#suite"/></svg></a>
+          </div>
+        </div>
+        <div class="disque b">
+          <svg id="disqueB" class="cadran" viewBox="0 0 360 360" role="img" aria-label="Boucle B"></svg>
+          <button id="ecouteB" class="ecoute" aria-pressed="false" aria-label="Écouter la boucle B">
+            <strong>B</strong><span><svg aria-hidden="true"><use href="#jouer"/></svg><span>Écouter</span></span>
+          </button>
+        </div>
+      </div>
+      <div class="dessous">
+        <div class="legende"><span><i class="plein"></i><span data-en="Hit">Frappe</span></span><span><i class="vide"></i><span data-en="Rest">Silence</span></span><span><i class="entoure"></i><span data-en="Hole">Trou</span></span></div>
+        <button id="duo" aria-pressed="false"><svg aria-hidden="true"><use href="#jouer"/></svg><span>Écouter A puis B</span></button>
+        <label class="tempo"><span data-en="Speed">Vitesse</span> <select id="tempo" autocomplete="off">
+          <option value="0.25" data-en="Slow">Lente</option>
+          <option value="0.16" selected data-en="Normal">Normale</option>
+          <option value="0.11" data-en="Fast">Rapide</option>
+        </select></label>
+      </div>
+    </div>
+    <p id="etat-son" role="status" class="lecteur"></p>
+    <div class="pied" id="avant">
+      <span data-en="The last step leads back to the first. Matches can overlap.">Le dernier pas rejoint le premier. Les passages peuvent se chevaucher.</span>
+      <button class="lien" id="essayer"><span data-en="Try another pattern">Essayer un autre motif</span> <svg aria-hidden="true"><use href="#suite"/></svg></button>
+    </div>
+  </section>
+
+  <section id="verification" tabindex="-1" aria-labelledby="titre-v" hidden>
+    <div class="barre">
+      <div><p class="petit"><span data-en="Check by hand">Vérification à la main</span></p><h2 id="titre-v"><span data-en="One start at a time">Un départ à la fois</span></h2></div>
+      <label class="paire"><span data-en="Loops">Boucles</span> <select id="paire" autocomplete="off"></select></label>
+    </div>
+    <p class="mode" data-en="Use the numbered buttons to place two to four holes. Hole 0 stays fixed. Move the slider to slide both loops under the stencil.">Cliquez sur les cases numérotées pour placer deux à quatre trous. Le trou à 0 reste fixe. Avec le curseur, faites glisser les deux rythmes sous le pochoir.</p>
+    <div class="plans">
+      <div class="rang"><span aria-hidden="true">+</span><div id="trous" role="group" aria-label="Emplacements des trous" data-name="Hole positions"></div></div>
+      <div class="rang"><span>A</span><div class="portee" id="porteeA" role="img" aria-label="Frappes de A"></div></div>
+      <div class="rang"><span>B</span><div class="portee" id="porteeB" role="img" aria-label="Frappes de B"></div></div>
+    </div>
+    <p id="conseil" role="status"></p>
+    <div id="modeles" class="modeles">
+      <button data-forme="0,2,3" data-en="Three holes">Trois trous</button>
+      <button data-forme="0,1,2,3" data-en="Four in a row">Quatre de suite</button>
+      <button data-forme="0,2,3,5" data-en="Across six steps">Sur six cases</button>
+      <button data-forme="0,1,6,7" data-en="Two pairs">Deux doubles</button>
+    </div>
+    <div class="parcours">
+      <div class="curseur">
+        <div class="choix-pas">
+          <button id="moins" aria-label="Départ précédent" data-name="Previous start"><svg class="gauche" aria-hidden="true"><use href="#suite"/></svg></button>
+          <label for="depart" id="position">Départ 0</label>
+          <button id="plus" aria-label="Départ suivant" data-name="Next start"><svg aria-hidden="true"><use href="#suite"/></svg></button>
+        </div>
+        <input id="depart" type="range" min="0" max="23" value="0" step="1" autocomplete="off" aria-describedby="tour">
+        <div id="lecture"></div>
+        <small id="tour"></small>
+      </div>
+      <div id="resultat">
+        <p class="petit" data-en="All matching starts">Tous les départs qui comptent</p>
+        <div class="liste"><strong>A</strong><div id="listeA"></div></div>
+        <div class="liste"><strong>B</strong><div id="listeB"></div></div>
+        <small data-en="Choose a number to inspect that start.">Choisissez un numéro pour examiner ce départ.</small>
+      </div>
+    </div>
+    <div class="controle">
+      <h3 id="stats-titre" data-en="What if you move the holes?">Et avec d’autres trous&nbsp;?</h3>
+      <p id="stats-intro"></p>
+      <div id="stats"></div>
+      <p id="stats-fin"></p>
+    </div>
+    <details id="principe">
+      <summary data-en="Why do all three-hole counts tie for pair 01?">Pourquoi trois trous ne suffisent-ils pas pour la paire 01&nbsp;?</summary>
+      <p data-en="Go back to pair 01. Twelve steps after a hit you always find a rest. Twelve steps after a rest you find a hit. A half turn swaps them.">Revenez à la paire 01. À douze pas d’une frappe, on trouve toujours un silence. À douze pas d’un silence, une frappe. Un demi-tour échange les deux.</p>
+      <p data-en="Pick any three holes. There are three ways to choose two of them. Add the counts for those three two-hole stencils. Group starting steps that are opposite each other.">Imaginez trois trous. Il y a trois façons d’en choisir deux. Additionnez les totaux des trois pochoirs à deux trous, puis regroupez les départs opposés.</p>
+      <div class="schema">
+        <div><b>● ● ● &nbsp; ↔ &nbsp; ○ ○ ○</b> <span data-en="Three pairs of hits and one triple.">Trois paires de frappes et un trio.</span></div>
+        <div><b>● ○ ● &nbsp; ↔ &nbsp; ○ ● ○</b> <span data-en="One pair and no triple, in any order.">Une paire et aucun trio, quel que soit l’ordre des points.</span></div>
+      </div>
+      <p><span data-en="Each of the twelve pairs of opposite starts contributes at least one pair of hits. Each triple adds two more. The sum is">Chacun des douze couples de départs apporte au moins une paire. Chaque trio en ajoute deux. La somme vaut donc</span> <strong><span data-en="12 plus twice the number of triples">12 + deux fois le nombre de trios</span></strong><span data-en=". The two loops tie for every two-hole count, so they tie for every triple too.">. Comme les boucles donnent les mêmes comptes à deux trous, elles restent à égalité pour tous les trios.</span></p>
+      <p data-en="Try the 12-step control in the Loops menu. All two-hole counts still tie. Holes 0, 1 and 3 give different counts. Here a half turn no longer swaps hits and rests.">Essayez le témoin de 12 pas dans le menu « Boucles ». Deux trous donnent toujours égalité. Les trous 0, 1 et 3 font apparaître un écart. La propriété du demi-tour manque.</p>
+      <button class="lien" id="temoin"><span data-en="Try the 12-step control">Essayer le témoin de 12 pas</span> <svg aria-hidden="true"><use href="#suite"/></svg></button>
+    </details>
+    <details id="deux-bandes">
+      <summary data-en="Two strips for all 24 pairs">Deux bandes pour les 24 paires</summary>
+      <p><span data-en="No single four-hole stencil distinguishes more than 16 of the 24 numbered pairs. Try">Sur les 24 paires numérotées, aucun pochoir à quatre trous ne distingue plus de 16 paires. Essayez</span> <b>0, 1, 2, 3</b> <span data-en="then">puis</span> <b>0, 2, 3, 5</b><span data-en=". For every pair, at least one of these two stencils gives different counts for A and B.">. Pour chaque paire, au moins un des deux donne deux totaux différents.</span></p>
+      <p id="couverture"></p>
+      <p data-en="On the worksheet, first compare only strips I, II and III for pairs 01 and 13. Can the same printed strip tell A from B in both pairs?">Sur la feuille, comparez d’abord les seules bandes I, II et III pour les paires 01 et 13. Une même bande imprimée distingue-t-elle A de B dans chacune de ces paires ?</p>
+      <p data-en="Now try 0, 2, 4, 5 on those same two pairs. Select Across six steps, remove hole 3 and add hole 4. Switch from pair 01 to 13 in Loops without changing the holes. Compare the matching starts, then check how many of all 24 pairs this stencil distinguishes.">Essayez ensuite 0, 2, 4, 5 sur ces deux mêmes paires. Choisissez « Sur six cases », retirez le trou 3 et ajoutez le 4. Passez de la paire 01 à la 13 dans « Boucles » sans changer les trous. Comparez les départs qui comptent, puis la couverture des 24 paires.</p>
+      <div id="defi11">
+        <h3 data-en="One more test with pair 11">À vous de tester la paire 11</h3>
+        <p data-en="Before opening pair 11 in Loops, predict whether 0, 2, 4, 5 will distinguish its loops. Give one row to each team.">Avant de choisir la paire 11 dans « Boucles », prédisez si les trous 0, 2, 4, 5 distingueront ses boucles. Confiez une ligne à chaque groupe.</p>
+        <code role="img" id="ligne11A"></code>
+        <code role="img" id="ligne11B"></code>
+        <p data-en="X is a hit and a dot is a rest. The five steps after the bar repeat steps 0 to 4. Count the starts before the bar, including overlaps.">X indique une frappe et le point un silence. Après la barre, les pas 0 à 4 se répètent. Comptez les départs avant la barre, chevauchements compris.</p>
+        <p data-en="Either way, swap rows and count again. Compare the lists and mark any starts that work in both loops. Then select pair 11 to check.">Dans tous les cas, échangez les lignes et recomptez. Comparez les listes et notez les éventuels départs communs. Choisissez ensuite la paire 11 pour vérifier.</p>
+      </div>
+      <p data-en="These 24 pairs come from a search of binary loops with 8 to 24 steps, no repeating subloop, at least four hits and at most half the steps filled. Counting matches tells us nothing about what a listener can hear.">Ces 24 paires proviennent d’une recherche sur des boucles binaires de 8 à 24 pas, sans répétition interne, d’au moins quatre frappes et au plus une case frappée sur deux en moyenne. Ces comptes ne mesurent pas ce que votre oreille distingue.</p>
+      <a href="feuille.svg" class="feuille" target="_blank" rel="noopener" data-en="Open the paper worksheet ↗">Ouvrir la feuille de manipulation ↗</a>
+    </details>
+  </section>
+  <p id="annonce" role="status" aria-atomic="true" class="lecteur"></p>
+</main>
+<footer class="limite">
+  <span data-en="PliQuartz · The fourth hit · 1.0.0">PliQuartz · La quatrième frappe · 1.0.0</span>
+  <div><a href="https://github.com/PliQuartz/la-quatrieme-frappe" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://github.com/PliQuartz/la-quatrieme-frappe/releases/download/v1.0.0/la-quatrieme-frappe-1.0.0.zip" target="_blank" rel="noopener noreferrer">ZIP 1.0.0</a></div>
+  <div><a href="README.md" target="_blank" rel="noopener"><span data-en="Guide">Notice</span></a><a href="PREUVE.md" target="_blank" rel="noopener"><span data-en="Proof in French">Calcul et sources</span></a><a href="donnees/pochoirs.csv" download><span data-en="Counts CSV ↓">Comptes CSV ↓</span></a></div>
+</footer>
+<dialog id="regle" aria-labelledby="titre-r">
+  <button id="fermer" class="fermer" aria-label="Fermer la règle" data-name="Close the rules"><svg aria-hidden="true"><use href="#fermer-icone"/></svg></button>
+  <p class="petit" data-en="One full turn">Un tour complet</p>
+  <h2 id="titre-r" data-en="How do I count?">Comment compter&nbsp;?</h2>
+  <p data-en="A stencil is a strip of paper with a few holes. Place hole 0 over any starting step. Move clockwise from there. The numbers on the strip are offsets from that start.">Un pochoir est une bande de papier percée de quelques trous. Posez le trou 0 sur une case du rythme. Lisez les cases suivantes dans le sens des aiguilles d’une montre. Les chiffres du carton sont des écarts depuis ce départ.</p>
+  <p><b><span data-en="Holes 0, 2 and 3 on a 24-step loop.">Trous 0, 2 et 3 sur une boucle de 24 pas.</span></b> <span data-en="Starting at 23, check steps 23, 1 and 2. Step 0 can be either a hit or a rest.">Si vous partez du pas 23, vérifiez les pas 23, 1 et 2. Le pas 0 peut être frappé ou rester silencieux.</span></p>
+  <p data-en="Count one match if every hole lands on a hit. One rest under a hole rules out that start. Try every start, even when two matches share a hit.">Une frappe sous chaque trou rapporte un passage. Un seul silence sous un trou suffit à l’annuler. Recommencez pour chaque départ, même si deux passages partagent des frappes.</p>
+  <p data-en="Sound is optional. Both loops use the same sound and speed. The centre buttons play one turn and can stop it.">Les deux boucles utilisent le même son et la même vitesse. Le son est facultatif. Les boutons centraux jouent un tour et permettent de l’arrêter.</p>
+  <div class="retour"><button class="sombre" id="compris" data-en="Back to the loops">Revenir aux boucles</button><button id="langue-regle" class="langue" type="button" lang="en" aria-label="Switch to English">English</button></div>
+</dialog>
+</body>
+</html>
